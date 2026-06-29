@@ -1,0 +1,24 @@
+# Local testing only. On Dokploy you add the app and a Postgres database as two
+# separate services and wire DATABASE_URL to the Postgres connection string.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo
+      POSTGRES_DB: todo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://todo:todo@db:5432/todo
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
